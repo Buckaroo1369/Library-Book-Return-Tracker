@@ -13,7 +13,9 @@ public class mainFrame extends javax.swing.JFrame {
     private static final String RETURN_CARD = "card4";
     private static final String HISTORY_CARD = "card5";
     
-    
+    private final DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("hh:mm:ss a", Locale.ENGLISH);
+    private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM - dd - yyyy", Locale.ENGLISH);
+    private final DateTimeFormatter dayFormat = DateTimeFormatter.ofPatern("EEEE", Locale.ENGLISH);
     
     public mainFrame() {
         initComponents();
