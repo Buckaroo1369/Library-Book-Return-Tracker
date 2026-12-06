@@ -8,6 +8,13 @@ public class mainFrame extends javax.swing.JFrame {
     
     private library library = new library();
     
+    private static final String LIBRARY_CARD = "card2";
+    private static final String BORROW_CARD = "card3";
+    private static final String RETURN_CARD = "card4";
+    private static final String HISTORY_CARD = "card5";
+    
+    
+    
     public mainFrame() {
         initComponents();
         setupTableColors();
