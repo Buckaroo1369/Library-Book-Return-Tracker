@@ -1,4 +1,11 @@
+import java.awt.CardLayout;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import javax.swing.Timer;
+
 public class mainFrame extends javax.swing.JFrame {
+    
     private library library = new library();
     
     public mainFrame() {
@@ -634,56 +641,7 @@ public class mainFrame extends javax.swing.JFrame {
     private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField3ActionPerformed
-    private void refreshTable() {
-    refreshTable("");
-}
 
-private void refreshTable(String keyword) {
-    javax.swing.table.DefaultTableModel model =
-        (javax.swing.table.DefaultTableModel) transactionView.getModel();
-
-    model.setRowCount(0);
-
-    keyword = keyword.trim().toLowerCase();
-
-    // Add matching transactions first
-    for (transaction t : library.getTransactions()) {
-        if (matches(t, keyword)) {
-            addTransactionRow(model, t);
-        }
-    }
-
-    // Add non-matching transactions afterward
-    for (transaction t : library.getTransactions()) {
-        if (!matches(t, keyword)) {
-            addTransactionRow(model, t);
-        }
-    }
-}
-
-private boolean matches(transaction t, String keyword) {
-    if (keyword.isEmpty()) {
-        return false;
-    }
-
-    return t.getId().toLowerCase().contains(keyword)
-        || t.getName().toLowerCase().contains(keyword)
-        || t.getBookTitle().toLowerCase().contains(keyword);
-}
-
-private void addTransactionRow(
-        javax.swing.table.DefaultTableModel model, transaction t) {
-
-    model.addRow(new Object[]{
-        t.getId(),
-        t.getName(),
-        t.getInstitute(),
-        t.getBookTitle(),
-        t.getStatus(),
-        t.getCondition()
-    });
-}
-    
     public static void main(String args[]) {
        
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
