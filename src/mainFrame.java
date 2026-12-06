@@ -15,12 +15,29 @@ public class mainFrame extends javax.swing.JFrame {
     
     private final DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("hh:mm:ss a", Locale.ENGLISH);
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM - dd - yyyy", Locale.ENGLISH);
-    private final DateTimeFormatter dayFormat = DateTimeFormatter.ofPatern("EEEE", Locale.ENGLISH);
+    private final DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH);
     
     public mainFrame() {
         initComponents();
-        setupTableColors();
-        refreshTable();
+        startClock();
+    }
+    
+    private void showCard(String cardName) {
+        CardLayout cards = (CardLayout) mainPanel.getLayout();
+        cards.show(mainPanel, cardName);
+    }
+    
+    private void startClock(){
+        updateClock();
+        Timer clock = new Timer(1000, e -> updateClock());
+        clock.start();
+    }
+    
+    private void updateClock() {
+        LocalDateTime now = LocalDateTime.now();
+        timeDisplay.setText(now.format(timeFormat));
+        dateDisplay.setText(now.format(dateFormat));
+        dayDisplay.setText(now.format(dayFormat));
     }
 }
 
