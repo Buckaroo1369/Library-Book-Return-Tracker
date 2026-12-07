@@ -46,6 +46,56 @@ public class mainFrame extends javax.swing.JFrame {
         dateDisplay.setText(now.format(dateFormat));
         dayDisplay.setText(now.format(dayFormat));
     }
+    
+        // Colors the STATUS column: Available = green, Borrowed = blue
+    private void setupLibraryTable() {
+        bookLibrary.getColumnModel().getColumn(3).setCellRenderer(
+            new DefaultTableCellRenderer() {
+
+                @Override
+                public Component getTableCellRendererComponent(
+                        JTable table, Object value, boolean isSelected,
+                        boolean hasFocus, int row, int column) {
+
+                    super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+
+                    String status = String.valueOf(value);
+
+                    if (!isSelected) {
+                        if (status.equalsIgnoreCase("Available")) {
+                            setForeground(new Color(0, 150, 0));
+                        } else if (status.equalsIgnoreCase("Borrowed")) {
+                            setForeground(Color.BLUE);
+                        } else {
+                            setForeground(table.getForeground());
+                        }
+                    }
+
+                    return this;
+                }
+            });
+    }
+
+    // Reloads the book table and the four counters from the library
+    private void refreshLibraryPane() {
+        DefaultTableModel model = (DefaultTableModel) bookLibrary.getModel();
+        model.setRowCount(0);   // clears the empty placeholder rows
+
+        for (book b : library.getBooks()) {
+            model.addRow(new Object[]{
+                b.getId(),
+                b.getTitle(),
+                b.getAuthor(),
+                b.getStatus()
+            });
+        }
+
+        totalBooks.setText(String.format("%04d", library.countTotal()));
+        availableBooks.setText(String.format("%04d", library.countAvailable()));
+        borrowedBooks.setText(String.format("%04d", library.countBorrowed()));
+        unreturnedBooks.setText(String.format("%04d", library.countUnreturned()));
+    }
 
 
     
