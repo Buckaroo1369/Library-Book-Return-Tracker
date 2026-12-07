@@ -6,4 +6,9 @@ public class returnTransaction extends transaction {
                              String bookId, String bookTitle, LocalDate date, String condition) {
         super(name, id, affiliation, institute, bookId, bookTitle, date, "Returned", condition);
     }
+
+    @Override
+    public String getSummary() {
+        return getName() + " returned \"" + getBookTitle() + "\" (condition: " + getCondition() + ")";
+    }
 }

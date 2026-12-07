@@ -38,17 +38,22 @@ public class transactionStorage {
                     continue;
                 }
 
-                try {
+                                try {
                     LocalDate date = LocalDate.parse(parts[0]);
+                    String status = parts[7];
+                    String condition = parts[8];
 
-                    borrowTransaction t = new borrowTransaction(
-                        parts[2], parts[1], parts[3], parts[4],
-                        parts[5], parts[6], date
-                    );
-
-                    t.setStatus(parts[7]);
-                    t.setCondition(parts[8]);
-                    transactions.add(t);
+                    if (status.equalsIgnoreCase("Returned")) {
+                        transactions.add(new returnTransaction(
+                            parts[2], parts[1], parts[3], parts[4],
+                            parts[5], parts[6], date, condition
+                        ));
+                    } else {
+                        transactions.add(new borrowTransaction(
+                            parts[2], parts[1], parts[3], parts[4],
+                            parts[5], parts[6], date
+                        ));
+                    }
 
                 } catch (DateTimeParseException e) {
                     System.out.println("Skipping line with bad date: " + line);

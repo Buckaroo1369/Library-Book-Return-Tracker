@@ -72,6 +72,10 @@ public class bookStorage {
             System.out.println("Could not save " + FILE + ": " + e.getMessage());
         }
     }
+    
+    public static String getPath() {
+        return new File(FILE).getAbsolutePath();
+    }
 }
     
 
