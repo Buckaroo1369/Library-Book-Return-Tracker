@@ -29,6 +29,9 @@ public class book {
     }
     public String getStatus() {
     return status;
+    }
+    public LocalDate getBorrowDate() {
+    return borrowDate;
 
     }
 }
