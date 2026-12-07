@@ -35,6 +35,9 @@ public class book {
     }
     public void setStatus(String status) {
     this.status = status;
+    }
+    public void setBorrowDate(LocalDate borrowDate) {
+    this.borrowDate = borrowDate;
 
     }
 }
