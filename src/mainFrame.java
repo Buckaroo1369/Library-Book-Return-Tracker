@@ -39,7 +39,7 @@ public class mainFrame extends javax.swing.JFrame {
         dateDisplay.setText(now.format(dateFormat));
         dayDisplay.setText(now.format(dayFormat));
     }
-}
+
 
     
     @SuppressWarnings("unchecked")
