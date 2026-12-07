@@ -23,6 +23,9 @@ public class book {
     }
     public String getTitle() {
     return title;
+    }
+    public String getAuthor() {
+    return author;
 
     }
 }
