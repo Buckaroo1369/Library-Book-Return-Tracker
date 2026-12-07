@@ -38,6 +38,9 @@ public class book {
     }
     public void setBorrowDate(LocalDate borrowDate) {
     this.borrowDate = borrowDate;
+    }
+    public boolean isAvailable() {
+    return status.equalsIgnoreCase("Available");
 
     }
 }
