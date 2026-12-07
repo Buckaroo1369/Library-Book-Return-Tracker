@@ -1,17 +1,22 @@
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Queue;
-import java.util.Iterator;
 
 public class library {
 
     private ArrayList<book> books;
-    private ArrayList<transaction> transactions = new ArrayList<>();
-    private Queue<borrowTransaction> borrowedBooks = new LinkedList<>();
-    
+    private ArrayList<transaction> transactions;
+
+    // Books lined up for the current borrower (first in, first out)
+    private Queue<book> borrowQueue = new LinkedList<>();
+
     public library() {
         books = bookStorage.load();
+        transactions = transactionStorage.load();
     }
+
+    // ---------- books and counters ----------
 
     public ArrayList<book> getBooks() {
         return new ArrayList<>(books);
@@ -51,40 +56,100 @@ public class library {
         return count;
     }
 
-    public void borrowBook(String name, String id, String institute,
-                           String bookTitle) {
+    // Searches by book ID or title
+    public ArrayList<book> searchBooks(String keyword) {
+        ArrayList<book> results = new ArrayList<>();
+        keyword = keyword.trim().toLowerCase();
 
-        borrowTransaction borrow = new borrowTransaction(
-            name, id, institute, bookTitle
-        );
+        // An exact ID always wins
+        for (book b : books) {
+            if (b.getId().equalsIgnoreCase(keyword)) {
+                results.add(b);
+                return results;
+            }
+        }
 
-        transactions.add(borrow);
-        borrowedBooks.add(borrow);
+        // Otherwise, any title that contains the keyword
+        for (book b : books) {
+            if (b.getTitle().toLowerCase().contains(keyword)) {
+                results.add(b);
+            }
+        }
+
+        return results;
     }
 
-    public boolean returnBook(String id, String bookTitle, String condition) {
+    // ---------- borrowing ----------
 
-        Iterator<borrowTransaction> iterator = borrowedBooks.iterator();
+    public boolean isQueued(book b) {
+        return borrowQueue.contains(b);
+    }
 
-        while (iterator.hasNext()) {
+    public void addToQueue(book b) {
+        borrowQueue.add(b);
+    }
 
-            borrowTransaction borrow = iterator.next();
+    public ArrayList<book> getQueue() {
+        return new ArrayList<>(borrowQueue);
+    }
 
-            if (borrow.getId().equalsIgnoreCase(id.trim()) &&
-                borrow.getBookTitle().equalsIgnoreCase(bookTitle.trim())) {
+    public void clearQueue() {
+        borrowQueue.clear();
+    }
+
+    // Borrows every queued book for one borrower, then saves both files
+    public int borrowQueuedBooks(String name, String id,
+                                 String affiliation, String institute) {
+        int count = 0;
+        LocalDate today = LocalDate.now();
+
+        while (!borrowQueue.isEmpty()) {
+            book b = borrowQueue.poll();   // takes the book at the front
+
+            b.setStatus("Borrowed");
+            b.setBorrowDate(today);
+
+            transactions.add(new borrowTransaction(
+                name, id, affiliation, institute,
+                b.getId(), b.getTitle(), today
+            ));
+
+            count++;
+        }
+
+        bookStorage.save(books);
+        transactionStorage.save(transactions);
+
+        return count;
+    }
+
+    // ---------- returning ----------
+
+    public boolean returnBook(String borrowerId, String bookId, String condition) {
+
+        for (transaction t : transactions) {
+
+            if (t.getStatus().equals("Borrowed")
+                    && t.getId().equalsIgnoreCase(borrowerId.trim())
+                    && t.getBookId().equalsIgnoreCase(bookId.trim())) {
 
                 returnTransaction returned = new returnTransaction(
-                    borrow.getName(),
-                    borrow.getId(),
-                    borrow.getInstitute(),
-                    borrow.getBookTitle(),
-                    condition
+                    t.getName(), t.getId(), t.getAffiliation(), t.getInstitute(),
+                    t.getBookId(), t.getBookTitle(), t.getDate(), condition
                 );
 
-                borrow.setStatus(returned.getStatus());
-                borrow.setCondition(returned.getCondition());
+                t.setStatus(returned.getStatus());
+                t.setCondition(returned.getCondition());
 
-                iterator.remove();
+                for (book b : books) {
+                    if (b.getId().equalsIgnoreCase(bookId.trim())) {
+                        b.setStatus("Available");
+                        b.setBorrowDate(null);
+                    }
+                }
+
+                bookStorage.save(books);
+                transactionStorage.save(transactions);
 
                 return true;
             }
@@ -93,19 +158,21 @@ public class library {
         return false;
     }
 
+    // ---------- transactions ----------
+
     public ArrayList<transaction> searchTransactions(String keyword) {
 
         ArrayList<transaction> results = new ArrayList<>();
 
         keyword = keyword.trim().toLowerCase();
 
-        for (transaction transaction : transactions) {
+        for (transaction t : transactions) {
 
-            if (transaction.getId().toLowerCase().contains(keyword) ||
-                transaction.getName().toLowerCase().contains(keyword) ||
-                transaction.getBookTitle().toLowerCase().contains(keyword)) {
+            if (t.getId().toLowerCase().contains(keyword) ||
+                t.getName().toLowerCase().contains(keyword) ||
+                t.getBookTitle().toLowerCase().contains(keyword)) {
 
-                results.add(transaction);
+                results.add(t);
             }
         }
 
