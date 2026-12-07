@@ -44,6 +44,15 @@ public class book {
     }
     public boolean isBorrowed() {
     return status.equalsIgnoreCase("Borrowed");
+    }
+    public boolean isUnreturned() {
+    if (!isBorrowed() || borrowDate == null) {
+        return false;
+    }
+
+    long days = ChronoUnit.DAYS.between(borrowDate, LocalDate.now());
+    return days > 30;
+}
 
     }
 }
