@@ -24,6 +24,8 @@ public class mainFrame extends javax.swing.JFrame {
     
     public mainFrame() {
         initComponents();
+        setupLibraryTable();
+        refreshLibraryPane();
         startClock();
     }
     
