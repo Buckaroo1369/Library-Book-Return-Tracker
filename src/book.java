@@ -16,6 +16,9 @@ public class book {
     this.author = author;
     this.status = status;
     this.borrowDate = borrowDate;
-}
-
+    }
+    
+    public String getId() {
+      return id;
+    }
 }
