@@ -600,14 +600,14 @@
               </Properties>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="510" y="190" width="-1" height="-1"/>
+                  <AbsoluteConstraints x="510" y="240" width="-1" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
             <Component class="javax.swing.JTextField" name="borrowerID">
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="650" y="190" width="290" height="-1"/>
+                  <AbsoluteConstraints x="670" y="240" width="170" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -619,18 +619,18 @@
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="33" green="0" red="0" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Borrower&apos;s Name"/>
+                <Property name="text" type="java.lang.String" value="Borrower&apos;s Lastname"/>
               </Properties>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="510" y="150" width="-1" height="-1"/>
+                  <AbsoluteConstraints x="510" y="190" width="-1" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
-            <Component class="javax.swing.JTextField" name="borrowerName1">
+            <Component class="javax.swing.JTextField" name="borrowerLastName">
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="650" y="150" width="290" height="-1"/>
+                  <AbsoluteConstraints x="670" y="190" width="260" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -639,7 +639,7 @@
                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
                   <StringArray count="6">
                     <StringItem index="0" value="Institute / Department"/>
-                    <StringItem index="1" value="Institutue for Computer Studies"/>
+                    <StringItem index="1" value="Institute for Computer Studies"/>
                     <StringItem index="2" value="Institute for Teacher Education"/>
                     <StringItem index="3" value="Institute for Business Management"/>
                     <StringItem index="4" value="Department of General Education Curricula"/>
@@ -655,7 +655,7 @@
               </AuxValues>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="650" y="250" width="230" height="-1"/>
+                  <AbsoluteConstraints x="640" y="290" width="230" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -665,7 +665,7 @@
                   <StringArray count="4">
                     <StringItem index="0" value="affiliation"/>
                     <StringItem index="1" value="Faculty"/>
-                    <StringItem index="2" value="Teaching Personal"/>
+                    <StringItem index="2" value="Teaching Personnel"/>
                     <StringItem index="3" value="Student"/>
                   </StringArray>
                 </Property>
@@ -675,7 +675,7 @@
               </AuxValues>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="510" y="250" width="120" height="-1"/>
+                  <AbsoluteConstraints x="510" y="290" width="120" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -685,7 +685,7 @@
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="510" y="310" width="370" height="-1"/>
+                  <AbsoluteConstraints x="510" y="360" width="370" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -695,14 +695,14 @@
               </Properties>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="510" y="290" width="-1" height="-1"/>
+                  <AbsoluteConstraints x="510" y="340" width="-1" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
             <Container class="javax.swing.JScrollPane" name="jScrollPane3">
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="510" y="400" width="430" height="130"/>
+                  <AbsoluteConstraints x="510" y="460" width="430" height="130"/>
                 </Constraint>
               </Constraints>
 
@@ -755,7 +755,7 @@
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="510" y="370" width="340" height="-1"/>
+                  <AbsoluteConstraints x="510" y="410" width="340" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -771,7 +771,7 @@
               </Properties>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="860" y="370" width="-1" height="-1"/>
+                  <AbsoluteConstraints x="870" y="410" width="-1" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -802,7 +802,7 @@
               </Properties>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="660" y="590" width="70" height="30"/>
+                  <AbsoluteConstraints x="660" y="620" width="70" height="30"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -821,7 +821,7 @@
               </Properties>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="510" y="590" width="-1" height="30"/>
+                  <AbsoluteConstraints x="510" y="620" width="-1" height="30"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -883,6 +883,29 @@
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
                   <AbsoluteConstraints x="160" y="120" width="-1" height="-1"/>
+                </Constraint>
+              </Constraints>
+            </Component>
+            <Component class="javax.swing.JLabel" name="jLabel22">
+              <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="14" style="1"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="33" green="0" red="0" type="rgb"/>
+                </Property>
+                <Property name="text" type="java.lang.String" value="Borrower&apos;s first name"/>
+              </Properties>
+              <Constraints>
+                <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+                  <AbsoluteConstraints x="510" y="150" width="-1" height="-1"/>
+                </Constraint>
+              </Constraints>
+            </Component>
+            <Component class="javax.swing.JTextField" name="borrowerFirstName">
+              <Constraints>
+                <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+                  <AbsoluteConstraints x="670" y="150" width="260" height="-1"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -1099,7 +1122,7 @@
                               <Component id="jLabel21" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace pref="20" max="32767" attributes="0"/>
+                      <EmptySpace pref="30" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>

@@ -8,15 +8,12 @@ public class library {
     private ArrayList<book> books;
     private ArrayList<transaction> transactions;
 
-    // Books lined up for the current borrower (first in, first out)
     private Queue<book> borrowQueue = new LinkedList<>();
 
     public library() {
         books = bookStorage.load();
         transactions = transactionStorage.load();
     }
-
-    // ---------- books and counters ----------
 
     public ArrayList<book> getBooks() {
         return new ArrayList<>(books);
@@ -56,12 +53,10 @@ public class library {
         return count;
     }
 
-    // Searches by book ID or title
     public ArrayList<book> searchBooks(String keyword) {
         ArrayList<book> results = new ArrayList<>();
         keyword = keyword.trim().toLowerCase();
 
-        // An exact ID always wins
         for (book b : books) {
             if (b.getId().equalsIgnoreCase(keyword)) {
                 results.add(b);
@@ -69,7 +64,6 @@ public class library {
             }
         }
 
-        // Otherwise, any title that contains the keyword
         for (book b : books) {
             if (b.getTitle().toLowerCase().contains(keyword)) {
                 results.add(b);
@@ -78,8 +72,6 @@ public class library {
 
         return results;
     }
-
-    // ---------- borrowing ----------
 
     public boolean isQueued(book b) {
         return borrowQueue.contains(b);
@@ -97,14 +89,13 @@ public class library {
         borrowQueue.clear();
     }
 
-    // Borrows every queued book for one borrower, then saves both files
     public int borrowQueuedBooks(String name, String id,
                                  String affiliation, String institute) {
         int count = 0;
         LocalDate today = LocalDate.now();
 
         while (!borrowQueue.isEmpty()) {
-            book b = borrowQueue.poll();   // takes the book at the front
+            book b = borrowQueue.poll();   
 
             b.setStatus("Borrowed");
             b.setBorrowDate(today);
@@ -122,8 +113,6 @@ public class library {
 
         return count;
     }
-
-    // ---------- returning ----------
 
     public boolean returnBook(String borrowerId, String bookId, String condition) {
 
@@ -157,8 +146,6 @@ public class library {
 
         return false;
     }
-
-    // ---------- transactions ----------
 
     public ArrayList<transaction> searchTransactions(String keyword) {
 

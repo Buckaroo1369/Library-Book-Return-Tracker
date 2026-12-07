@@ -3,7 +3,9 @@ import java.awt.Color;
 import java.awt.Component;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Locale;
+import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -139,7 +141,7 @@ public class mainFrame extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         borrowerID = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
-        borrowerName1 = new javax.swing.JTextField();
+        borrowerLastName = new javax.swing.JTextField();
         borrowerInstitute = new javax.swing.JComboBox<>();
         borrowerAffiliation1 = new javax.swing.JComboBox<>();
         officeDep = new javax.swing.JTextField();
@@ -156,6 +158,8 @@ public class mainFrame extends javax.swing.JFrame {
         jScrollPane4 = new javax.swing.JScrollPane();
         jTextPane1 = new javax.swing.JTextPane();
         jLabel18 = new javax.swing.JLabel();
+        jLabel22 = new javax.swing.JLabel();
+        borrowerFirstName = new javax.swing.JTextField();
         returnPane = new javax.swing.JPanel();
         jLabel19 = new javax.swing.JLabel();
         jTextField2 = new javax.swing.JTextField();
@@ -405,35 +409,35 @@ public class mainFrame extends javax.swing.JFrame {
         jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(0, 0, 51));
         jLabel6.setText("Borrower's ID");
-        borrowPane.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 190, -1, -1));
-        borrowPane.add(borrowerID, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 190, 290, -1));
+        borrowPane.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 240, -1, -1));
+        borrowPane.add(borrowerID, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 240, 170, -1));
 
         jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(0, 0, 51));
-        jLabel7.setText("Borrower's Name");
-        borrowPane.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 150, -1, -1));
-        borrowPane.add(borrowerName1, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 150, 290, -1));
+        jLabel7.setText("Borrower's Lastname");
+        borrowPane.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 190, -1, -1));
+        borrowPane.add(borrowerLastName, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 190, 260, -1));
 
-        borrowerInstitute.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Institute / Department", "Institutue for Computer Studies", "Institute for Teacher Education", "Institute for Business Management", "Department of General Education Curricula", "others" }));
+        borrowerInstitute.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Institute / Department", "Institute for Computer Studies", "Institute for Teacher Education", "Institute for Business Management", "Department of General Education Curricula", "others" }));
         borrowerInstitute.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 borrowerInstituteActionPerformed(evt);
             }
         });
-        borrowPane.add(borrowerInstitute, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 250, 230, -1));
+        borrowPane.add(borrowerInstitute, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 290, 230, -1));
 
-        borrowerAffiliation1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "affiliation", "Faculty", "Teaching Personal", "Student" }));
-        borrowPane.add(borrowerAffiliation1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 250, 120, -1));
+        borrowerAffiliation1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "affiliation", "Faculty", "Teaching Personnel", "Student" }));
+        borrowPane.add(borrowerAffiliation1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 290, 120, -1));
 
         officeDep.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 officeDepActionPerformed(evt);
             }
         });
-        borrowPane.add(officeDep, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 310, 370, -1));
+        borrowPane.add(officeDep, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 360, 370, -1));
 
         jLabel12.setText("Office / Department");
-        borrowPane.add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 290, -1, -1));
+        borrowPane.add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 340, -1, -1));
 
         queuedBook.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -457,19 +461,19 @@ public class mainFrame extends javax.swing.JFrame {
         queuedBook.getTableHeader().setReorderingAllowed(false);
         jScrollPane3.setViewportView(queuedBook);
 
-        borrowPane.add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 400, 430, 130));
+        borrowPane.add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 460, 430, 130));
 
         jTextField1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jTextField1ActionPerformed(evt);
             }
         });
-        borrowPane.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 370, 340, -1));
+        borrowPane.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 410, 340, -1));
 
         jButton1.setBackground(new java.awt.Color(0, 0, 255));
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
         jButton1.setText("QUEUE");
-        borrowPane.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(860, 370, -1, -1));
+        borrowPane.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(870, 410, -1, -1));
 
         jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pngwing.com 5.png"))); // NOI18N
         borrowPane.add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 590, -1, -1));
@@ -478,13 +482,13 @@ public class mainFrame extends javax.swing.JFrame {
         clearTransaction.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         clearTransaction.setForeground(new java.awt.Color(255, 255, 255));
         clearTransaction.setText("Clear");
-        borrowPane.add(clearTransaction, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 590, 70, 30));
+        borrowPane.add(clearTransaction, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 620, 70, 30));
 
         confirmBorrow1.setBackground(new java.awt.Color(0, 0, 102));
         confirmBorrow1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         confirmBorrow1.setForeground(new java.awt.Color(255, 255, 255));
         confirmBorrow1.setText("Confirm Transaction");
-        borrowPane.add(confirmBorrow1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 590, -1, 30));
+        borrowPane.add(confirmBorrow1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 620, -1, 30));
 
         jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -503,6 +507,12 @@ public class mainFrame extends javax.swing.JFrame {
         jLabel18.setForeground(new java.awt.Color(0, 0, 51));
         jLabel18.setText("AVAILABE BOOKS");
         borrowPane.add(jLabel18, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 120, -1, -1));
+
+        jLabel22.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel22.setForeground(new java.awt.Color(0, 0, 51));
+        jLabel22.setText("Borrower's first name");
+        borrowPane.add(jLabel22, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 150, -1, -1));
+        borrowPane.add(borrowerFirstName, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 150, 260, -1));
 
         mainPanel.add(borrowPane, "card3");
 
@@ -651,7 +661,7 @@ public class mainFrame extends javax.swing.JFrame {
                     .addGroup(historyCardLayout.createSequentialGroup()
                         .addGap(341, 341, 341)
                         .addComponent(jLabel21)))
-                .addContainerGap(20, Short.MAX_VALUE))
+                .addContainerGap(30, Short.MAX_VALUE))
         );
         historyCardLayout.setVerticalGroup(
             historyCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -765,9 +775,10 @@ public class mainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel borrowedBooks;
     private javax.swing.JTable borrowedBooksRecord;
     private javax.swing.JComboBox<String> borrowerAffiliation1;
+    private javax.swing.JTextField borrowerFirstName;
     private javax.swing.JTextField borrowerID;
     private javax.swing.JComboBox<String> borrowerInstitute;
-    private javax.swing.JTextField borrowerName1;
+    private javax.swing.JTextField borrowerLastName;
     private javax.swing.JButton clearTransaction;
     private javax.swing.JButton confirmBorrow1;
     private javax.swing.JLabel dateDisplay;
@@ -797,6 +808,7 @@ public class mainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
+    private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
