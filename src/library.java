@@ -5,11 +5,52 @@ import java.util.Iterator;
 
 public class library {
 
+    private ArrayList<book> books;
     private ArrayList<transaction> transactions = new ArrayList<>();
-
     private Queue<borrowTransaction> borrowedBooks = new LinkedList<>();
     
-    
+    public library() {
+        books = bookStorage.load();
+    }
+
+    public ArrayList<book> getBooks() {
+        return new ArrayList<>(books);
+    }
+
+    public int countTotal() {
+        return books.size();
+    }
+
+    public int countAvailable() {
+        int count = 0;
+        for (book b : books) {
+            if (b.isAvailable()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public int countBorrowed() {
+        int count = 0;
+        for (book b : books) {
+            if (b.isBorrowed()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public int countUnreturned() {
+        int count = 0;
+        for (book b : books) {
+            if (b.isUnreturned()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public void borrowBook(String name, String id, String institute,
                            String bookTitle) {
 
@@ -19,11 +60,11 @@ public class library {
 
         transactions.add(borrow);
         borrowedBooks.add(borrow);
-        
     }
+
     public boolean returnBook(String id, String bookTitle, String condition) {
 
-    Iterator<borrowTransaction> iterator = borrowedBooks.iterator();
+        Iterator<borrowTransaction> iterator = borrowedBooks.iterator();
 
         while (iterator.hasNext()) {
 
@@ -51,7 +92,7 @@ public class library {
 
         return false;
     }
-    
+
     public ArrayList<transaction> searchTransactions(String keyword) {
 
         ArrayList<transaction> results = new ArrayList<>();
@@ -70,9 +111,8 @@ public class library {
 
         return results;
     }
+
     public ArrayList<transaction> getTransactions() {
         return new ArrayList<>(transactions);
     }
-
-
 }
