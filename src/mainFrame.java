@@ -24,10 +24,12 @@ public class mainFrame extends javax.swing.JFrame {
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM - dd - yyyy", Locale.ENGLISH);
     private final DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH);
     
-    public mainFrame() {
+        public mainFrame() {
         initComponents();
         setupLibraryTable();
+        setupBorrowPane();
         refreshLibraryPane();
+        refreshBorrowPane();
         startClock();
     }
     
@@ -98,6 +100,147 @@ public class mainFrame extends javax.swing.JFrame {
         borrowedBooks.setText(String.format("%04d", library.countBorrowed()));
         unreturnedBooks.setText(String.format("%04d", library.countUnreturned()));
     }
+    
+    private void setupBorrowPane() {
+        borrowerFirstName.setToolTipText("First name");
+        borrowerLastName.setToolTipText("Last name");
+        updateOfficeField();
+    }
+
+    // The Office / Department box only shows when "others" is picked
+    private void updateOfficeField() {
+        String picked = borrowerInstitute.getSelectedItem().toString();
+        boolean isOther = picked.equalsIgnoreCase("others");
+
+        officeDep.setVisible(isOther);
+        jLabel12.setVisible(isOther);
+
+        if (!isOther) {
+            officeDep.setText("");
+        }
+    }
+    
+    private void refreshBorrowPane() {
+        DefaultTableModel available = (DefaultTableModel) availableBook.getModel();
+        available.setRowCount(0);
+
+        for (book b : library.getBooks()) {
+            if (b.isAvailable()) {
+                available.addRow(new Object[]{b.getId(), b.getTitle(), b.getAuthor()});
+            }
+        }
+
+        refreshQueueTable();
+    }
+
+    private void refreshQueueTable() {
+        DefaultTableModel queued = (DefaultTableModel) queuedBook.getModel();
+        queued.setRowCount(0);
+
+        int number = 1;
+        for (book b : library.getQueue()) {
+            queued.addRow(new Object[]{number, b.getId(), b.getTitle(), b.getAuthor()});
+            number++;
+        }
+    }
+    
+    private void queueBookFromInput() {
+        String keyword = jTextField1.getText().trim();
+
+        if (keyword.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter a book title or ID first.",
+                    "Queue", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        ArrayList<book> matches = library.searchBooks(keyword);
+
+        if (matches.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "No book in the library matches \"" + keyword + "\".",
+                    "Not found", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (matches.size() > 1) {
+            JOptionPane.showMessageDialog(this,
+                    "More than one book matches \"" + keyword + "\". Try the book ID instead.",
+                    "Too many matches", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        book match = matches.get(0);
+
+        if (match.isBorrowed()) {
+            String message = "\"" + match.getTitle() + "\" is currently borrowed.";
+
+            if (match.isUnreturned()) {
+                message = "\"" + match.getTitle() + "\" is borrowed and unreturned (over 30 days).";
+            }
+
+            JOptionPane.showMessageDialog(this, message,
+                    "Not available", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (library.isQueued(match)) {
+            JOptionPane.showMessageDialog(this,
+                    "\"" + match.getTitle() + "\" is already in the queue.",
+                    "Already queued", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        library.addToQueue(match);
+        refreshQueueTable();
+        jTextField1.setText("");
+        jTextField1.requestFocus();
+    }
+    
+    private String getBorrowFormProblem() {
+        String first = borrowerFirstName.getText().trim();
+        String last = borrowerLastName.getText().trim();
+        String id = borrowerID.getText().trim();
+        String office = officeDep.getText().trim();
+
+        if (library.getQueue().isEmpty()) {
+            return "Queue at least one book first.";
+        }
+        if (first.isEmpty() || last.isEmpty()) {
+            return "Enter the borrower's first and last name.";
+        }
+        if (id.isEmpty()) {
+            return "Enter the borrower's ID.";
+        }
+        if (borrowerAffiliation1.getSelectedIndex() == 0) {
+            return "Choose the borrower's affiliation.";
+        }
+        if (borrowerInstitute.getSelectedIndex() == 0) {
+            return "Choose the borrower's institute or department.";
+        }
+        if (officeDep.isVisible() && office.isEmpty()) {
+            return "Enter the borrower's office or department.";
+        }
+        if ((first + last + id + office).contains("|")) {
+            return "The \"|\" character can't be used (the record files use it as a separator).";
+        }
+
+        return null;
+    }
+
+    // Empties every field and the queue
+    private void clearBorrowForm() {
+        borrowerFirstName.setText("");
+        borrowerLastName.setText("");
+        borrowerID.setText("");
+        borrowerAffiliation1.setSelectedIndex(0);
+        borrowerInstitute.setSelectedIndex(0);
+        officeDep.setText("");
+        jTextField1.setText("");
+
+        library.clearQueue();
+        refreshQueueTable();
+    }
+
 
 
     
