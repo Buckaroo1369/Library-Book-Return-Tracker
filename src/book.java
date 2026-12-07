@@ -8,5 +8,14 @@ public class book {
     private String author;
     private String status;
     private LocalDate borrowDate;
+    
+    public book(String id, String title, String author,
+            String status, LocalDate borrowDate) {
+    this.id = id;
+    this.title = title;
+    this.author = author;
+    this.status = status;
+    this.borrowDate = borrowDate;
+}
 
 }
