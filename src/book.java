@@ -41,6 +41,9 @@ public class book {
     }
     public boolean isAvailable() {
     return status.equalsIgnoreCase("Available");
+    }
+    public boolean isBorrowed() {
+    return status.equalsIgnoreCase("Borrowed");
 
     }
 }
