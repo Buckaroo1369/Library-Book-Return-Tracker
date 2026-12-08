@@ -1,8 +1,15 @@
 import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Component;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Locale;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
 import javax.swing.Timer;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
 
 public class mainFrame extends javax.swing.JFrame {
     
@@ -17,14 +24,26 @@ public class mainFrame extends javax.swing.JFrame {
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM - dd - yyyy", Locale.ENGLISH);
     private final DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH);
     
-    public mainFrame() {
-        initComponents();
-        startClock();
-    }
+        public mainFrame() {
+            initComponents();
+            setupNavigation();
+            setupLibraryTable();
+            setupBorrowPane();
+            refreshLibraryPane();
+            refreshBorrowPane();
+            startClock();
+        }
     
     private void showCard(String cardName) {
         CardLayout cards = (CardLayout) mainPanel.getLayout();
         cards.show(mainPanel, cardName);
+    }
+    
+        private void setupNavigation() {
+        libraryCardBtn.addActionListener(e -> showCard(LIBRARY_CARD));
+        toBorrowCardBtn.addActionListener(e -> showCard(BORROW_CARD));
+        returnCardBtn.addActionListener(e -> showCard(RETURN_CARD));
+        historyCardBtn.addActionListener(e -> showCard(HISTORY_CARD));
     }
     
     private void startClock(){
@@ -39,6 +58,194 @@ public class mainFrame extends javax.swing.JFrame {
         dateDisplay.setText(now.format(dateFormat));
         dayDisplay.setText(now.format(dayFormat));
     }
+    
+    private void setupLibraryTable() {
+        bookLibrary.getColumnModel().getColumn(3).setCellRenderer(
+            new DefaultTableCellRenderer() {
+
+                @Override
+                public Component getTableCellRendererComponent(
+                        JTable table, Object value, boolean isSelected,
+                        boolean hasFocus, int row, int column) {
+
+                    super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+
+                    String status = String.valueOf(value);
+
+                    if (!isSelected) {
+                        if (status.equalsIgnoreCase("Available")) {
+                            setForeground(new Color(0, 150, 0));
+                        } else if (status.equalsIgnoreCase("Borrowed")) {
+                            setForeground(Color.BLUE);
+                        } else {
+                            setForeground(table.getForeground());
+                        }
+                    }
+
+                    return this;
+                }
+            });
+    }
+
+    private void refreshLibraryPane() {
+        DefaultTableModel model = (DefaultTableModel) bookLibrary.getModel();
+        model.setRowCount(0);   // clears the empty placeholder rows
+
+        for (book b : library.getBooks()) {
+            model.addRow(new Object[]{
+                b.getId(),
+                b.getTitle(),
+                b.getAuthor(),
+                b.getStatus()
+            });
+        }
+
+        totalBooks.setText(String.format("%04d", library.countTotal()));
+        availableBooks.setText(String.format("%04d", library.countAvailable()));
+        borrowedBooks.setText(String.format("%04d", library.countBorrowed()));
+        unreturnedBooks.setText(String.format("%04d", library.countUnreturned()));
+    }
+    
+    private void setupBorrowPane() {
+        borrowerFirstName.setToolTipText("First name");
+        borrowerLastName.setToolTipText("Last name");
+        updateOfficeField();
+    }
+
+    // The Office / Department box only shows when "others" is picked
+    private void updateOfficeField() {
+        String picked = borrowerInstitute.getSelectedItem().toString();
+        boolean isOther = picked.equalsIgnoreCase("others");
+
+        officeDep.setVisible(isOther);
+        jLabel12.setVisible(isOther);
+
+        if (!isOther) {
+            officeDep.setText("");
+        }
+    }
+    
+    private void refreshBorrowPane() {
+        DefaultTableModel available = (DefaultTableModel) availableBook.getModel();
+        available.setRowCount(0);
+
+        for (book b : library.getBooks()) {
+            if (b.isAvailable()) {
+                available.addRow(new Object[]{b.getId(), b.getTitle(), b.getAuthor()});
+            }
+        }
+
+        refreshQueueTable();
+    }
+
+    private void refreshQueueTable() {
+        DefaultTableModel queued = (DefaultTableModel) queuedBook.getModel();
+        queued.setRowCount(0);
+
+        int number = 1;
+        for (book b : library.getQueue()) {
+            queued.addRow(new Object[]{number, b.getId(), b.getTitle(), b.getAuthor()});
+            number++;
+        }
+    }
+    
+    private void queueBookFromInput() {
+        String keyword = jTextField1.getText().trim();
+
+        if (keyword.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter a book title or ID first.",
+                    "Queue", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        ArrayList<book> matches = library.searchBooks(keyword);
+
+        if (matches.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "No book in the library matches \"" + keyword + "\".",
+                    "Not found", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (matches.size() > 1) {
+            JOptionPane.showMessageDialog(this,
+                    "More than one book matches \"" + keyword + "\". Try the book ID instead.",
+                    "Too many matches", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        book match = matches.get(0);
+
+        if (match.isBorrowed()) {
+            String message = "\"" + match.getTitle() + "\" is currently borrowed.";
+
+            if (match.isUnreturned()) {
+                message = "\"" + match.getTitle() + "\" is borrowed and unreturned (over 30 days).";
+            }
+
+            JOptionPane.showMessageDialog(this, message,
+                    "Not available", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (library.isQueued(match)) {
+            JOptionPane.showMessageDialog(this,
+                    "\"" + match.getTitle() + "\" is already in the queue.",
+                    "Already queued", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        library.addToQueue(match);
+        refreshQueueTable();
+        jTextField1.setText("");
+        jTextField1.requestFocus();
+    }
+    
+    private String getBorrowFormProblem() {
+        String first = borrowerFirstName.getText().trim();
+        String last = borrowerLastName.getText().trim();
+        String id = borrowerID.getText().trim();
+        String office = officeDep.getText().trim();
+
+        if (library.getQueue().isEmpty()) {
+            return "Queue at least one book first.";
+        }
+        if (first.isEmpty() || last.isEmpty()) {
+            return "Enter the borrower's first and last name.";
+        }
+        if (id.isEmpty()) {
+            return "Enter the borrower's ID.";
+        }
+        if (borrowerAffiliation1.getSelectedIndex() == 0) {
+            return "Choose the borrower's affiliation.";
+        }
+        if (borrowerInstitute.getSelectedIndex() == 0) {
+            return "Choose the borrower's institute or department.";
+        }
+        if (officeDep.isVisible() && office.isEmpty()) {
+            return "Enter the borrower's office or department.";
+        }
+        if ((first + last + id + office).contains("|")) {
+            return "The \"|\" character can't be used (the record files use it as a separator).";
+        }
+
+        return null;
+    }
+
+    private void clearBorrowForm() {
+        borrowerFirstName.setText("");
+        borrowerLastName.setText("");
+        borrowerID.setText("");
+        borrowerAffiliation1.setSelectedIndex(0);
+        borrowerInstitute.setSelectedIndex(0);
+        officeDep.setText("");
+        jTextField1.setText("");
+
+        library.clearQueue();
+        refreshQueueTable();
+    }
+
 
 
     
@@ -82,7 +289,7 @@ public class mainFrame extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         borrowerID = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
-        borrowerName1 = new javax.swing.JTextField();
+        borrowerLastName = new javax.swing.JTextField();
         borrowerInstitute = new javax.swing.JComboBox<>();
         borrowerAffiliation1 = new javax.swing.JComboBox<>();
         officeDep = new javax.swing.JTextField();
@@ -99,6 +306,8 @@ public class mainFrame extends javax.swing.JFrame {
         jScrollPane4 = new javax.swing.JScrollPane();
         jTextPane1 = new javax.swing.JTextPane();
         jLabel18 = new javax.swing.JLabel();
+        jLabel22 = new javax.swing.JLabel();
+        borrowerFirstName = new javax.swing.JTextField();
         returnPane = new javax.swing.JPanel();
         jLabel19 = new javax.swing.JLabel();
         jTextField2 = new javax.swing.JTextField();
@@ -348,35 +557,40 @@ public class mainFrame extends javax.swing.JFrame {
         jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(0, 0, 51));
         jLabel6.setText("Borrower's ID");
-        borrowPane.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 190, -1, -1));
-        borrowPane.add(borrowerID, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 190, 290, -1));
+        borrowPane.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 240, -1, -1));
+        borrowPane.add(borrowerID, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 240, 170, -1));
 
         jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(0, 0, 51));
-        jLabel7.setText("Borrower's Name");
-        borrowPane.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 150, -1, -1));
-        borrowPane.add(borrowerName1, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 150, 290, -1));
+        jLabel7.setText("Borrower's Lastname");
+        borrowPane.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 190, -1, -1));
+        borrowPane.add(borrowerLastName, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 190, 260, -1));
 
-        borrowerInstitute.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Institute / Department", "Institutue for Computer Studies", "Institute for Teacher Education", "Institute for Business Management", "Department of General Education Curricula", "others" }));
+        borrowerInstitute.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Institute / Department", "Institute for Computer Studies", "Institute for Teacher Education", "Institute for Business Management", "Department of General Education Curricula", "others" }));
         borrowerInstitute.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 borrowerInstituteActionPerformed(evt);
             }
         });
-        borrowPane.add(borrowerInstitute, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 250, 230, -1));
+        borrowPane.add(borrowerInstitute, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 290, 230, -1));
 
-        borrowerAffiliation1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "affiliation", "Faculty", "Teaching Personal", "Student" }));
-        borrowPane.add(borrowerAffiliation1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 250, 120, -1));
+        borrowerAffiliation1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "affiliation", "Faculty", "Teaching Personnel", "Student" }));
+        borrowerAffiliation1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                borrowerAffiliation1ActionPerformed(evt);
+            }
+        });
+        borrowPane.add(borrowerAffiliation1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 290, 120, -1));
 
         officeDep.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 officeDepActionPerformed(evt);
             }
         });
-        borrowPane.add(officeDep, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 310, 370, -1));
+        borrowPane.add(officeDep, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 360, 370, -1));
 
         jLabel12.setText("Office / Department");
-        borrowPane.add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 290, -1, -1));
+        borrowPane.add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 340, -1, -1));
 
         queuedBook.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -400,19 +614,24 @@ public class mainFrame extends javax.swing.JFrame {
         queuedBook.getTableHeader().setReorderingAllowed(false);
         jScrollPane3.setViewportView(queuedBook);
 
-        borrowPane.add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 400, 430, 130));
+        borrowPane.add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 460, 430, 130));
 
         jTextField1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jTextField1ActionPerformed(evt);
             }
         });
-        borrowPane.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 370, 340, -1));
+        borrowPane.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 410, 340, -1));
 
         jButton1.setBackground(new java.awt.Color(0, 0, 255));
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
         jButton1.setText("QUEUE");
-        borrowPane.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(860, 370, -1, -1));
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        borrowPane.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(870, 410, -1, -1));
 
         jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pngwing.com 5.png"))); // NOI18N
         borrowPane.add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 590, -1, -1));
@@ -421,13 +640,23 @@ public class mainFrame extends javax.swing.JFrame {
         clearTransaction.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         clearTransaction.setForeground(new java.awt.Color(255, 255, 255));
         clearTransaction.setText("Clear");
-        borrowPane.add(clearTransaction, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 590, 70, 30));
+        clearTransaction.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                clearTransactionActionPerformed(evt);
+            }
+        });
+        borrowPane.add(clearTransaction, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 620, 70, 30));
 
         confirmBorrow1.setBackground(new java.awt.Color(0, 0, 102));
         confirmBorrow1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         confirmBorrow1.setForeground(new java.awt.Color(255, 255, 255));
         confirmBorrow1.setText("Confirm Transaction");
-        borrowPane.add(confirmBorrow1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 590, -1, 30));
+        confirmBorrow1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                confirmBorrow1ActionPerformed(evt);
+            }
+        });
+        borrowPane.add(confirmBorrow1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 620, -1, 30));
 
         jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -444,8 +673,14 @@ public class mainFrame extends javax.swing.JFrame {
 
         jLabel18.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel18.setForeground(new java.awt.Color(0, 0, 51));
-        jLabel18.setText("AVAILABE BOOKS");
+        jLabel18.setText("AVAILABLE BOOKS");
         borrowPane.add(jLabel18, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 120, -1, -1));
+
+        jLabel22.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel22.setForeground(new java.awt.Color(0, 0, 51));
+        jLabel22.setText("Borrower's first name");
+        borrowPane.add(jLabel22, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 150, -1, -1));
+        borrowPane.add(borrowerFirstName, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 150, 260, -1));
 
         mainPanel.add(borrowPane, "card3");
 
@@ -594,7 +829,7 @@ public class mainFrame extends javax.swing.JFrame {
                     .addGroup(historyCardLayout.createSequentialGroup()
                         .addGap(341, 341, 341)
                         .addComponent(jLabel21)))
-                .addContainerGap(20, Short.MAX_VALUE))
+                .addContainerGap(30, Short.MAX_VALUE))
         );
         historyCardLayout.setVerticalGroup(
             historyCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -641,11 +876,11 @@ public class mainFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void exitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exitBtnActionPerformed
-        // TODO add your handling code here:
+        System.exit(0);
     }//GEN-LAST:event_exitBtnActionPerformed
 
     private void borrowerInstituteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_borrowerInstituteActionPerformed
-        // TODO add your handling code here:
+        updateOfficeField();
     }//GEN-LAST:event_borrowerInstituteActionPerformed
 
     private void officeDepActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_officeDepActionPerformed
@@ -653,7 +888,7 @@ public class mainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_officeDepActionPerformed
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
+        queueBookFromInput();
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
@@ -667,6 +902,49 @@ public class mainFrame extends javax.swing.JFrame {
     private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField3ActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        queueBookFromInput();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void clearTransactionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearTransactionActionPerformed
+        clearBorrowForm();
+    }//GEN-LAST:event_clearTransactionActionPerformed
+
+    private void confirmBorrow1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_confirmBorrow1ActionPerformed
+        String problem = getBorrowFormProblem();
+
+        if (problem != null) {
+            JOptionPane.showMessageDialog(this, problem,
+                    "Check the form", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String fullName = borrowerLastName.getText().trim() + ", "
+                + borrowerFirstName.getText().trim();
+        String affiliation = borrowerAffiliation1.getSelectedItem().toString();
+        String institute = borrowerInstitute.getSelectedItem().toString();
+
+        if (officeDep.isVisible()) {
+            institute = officeDep.getText().trim();
+        }
+
+        int count = library.borrowQueuedBooks(
+            fullName, borrowerID.getText().trim(), affiliation, institute
+        );
+
+        clearBorrowForm();
+        refreshLibraryPane();
+        refreshBorrowPane();
+
+        JOptionPane.showMessageDialog(this,
+                count + " book(s) borrowed successfully.",
+                "Success", JOptionPane.INFORMATION_MESSAGE);
+    }//GEN-LAST:event_confirmBorrow1ActionPerformed
+
+    private void borrowerAffiliation1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_borrowerAffiliation1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_borrowerAffiliation1ActionPerformed
 
     public static void main(String args[]) {
        
@@ -708,9 +986,10 @@ public class mainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel borrowedBooks;
     private javax.swing.JTable borrowedBooksRecord;
     private javax.swing.JComboBox<String> borrowerAffiliation1;
+    private javax.swing.JTextField borrowerFirstName;
     private javax.swing.JTextField borrowerID;
     private javax.swing.JComboBox<String> borrowerInstitute;
-    private javax.swing.JTextField borrowerName1;
+    private javax.swing.JTextField borrowerLastName;
     private javax.swing.JButton clearTransaction;
     private javax.swing.JButton confirmBorrow1;
     private javax.swing.JLabel dateDisplay;
@@ -740,6 +1019,7 @@ public class mainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
+    private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;

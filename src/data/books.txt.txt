@@ -1,0 +1,6 @@
+BK-001|Introduction to Java Programming|Y. Daniel Liang|Available|-
+BK-002|Clean Code|Robert C. Martin|Available|-
+BK-003|Database System Concepts|Abraham Silberschatz|Borrowed|2026-11-20
+BK-004|Computer Networking: A Top-Down Approach|James Kurose|Available|-
+BK-005|Introduction to Algorithms|Thomas H. Cormen|Borrowed|2026-10-15
+BK-006|The Pragmatic Programmer|Andrew Hunt|Available|-
