@@ -1,0 +1,3 @@
+2026-12-09|20250428|Dela Sierra, Faye Mariel|Student|Institute for Computer Studies|BK-001|Introduction to Java Programming|Returned|Excellent
+2026-12-09|20250428|Dela Sierra, Faye Mariel|Student|Institute for Computer Studies|BK-042|Good to Great|Returned|Excellent
+2026-12-09|20250387|Curioso, Kian Jay|Student|Institute for Computer Studies|BK-001|Introduction to Java Programming|Returned|Heavily damaged

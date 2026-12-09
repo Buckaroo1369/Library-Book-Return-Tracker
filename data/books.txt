@@ -1,0 +1,67 @@
+BK-001|Introduction to Java Programming|Y. Daniel Liang|Available|-
+BK-002|Java: The Complete Reference|Herbert Schildt|Available|-
+BK-003|Head First Java|Kathy Sierra, Bert Bates|Available|-
+BK-004|Effective Java|Joshua Bloch|Available|-
+BK-005|Clean Code|Robert C. Martin|Available|-
+BK-006|The Pragmatic Programmer|Andrew Hunt, David Thomas|Available|-
+BK-007|Code Complete|Steve McConnell|Available|-
+BK-008|Design Patterns: Elements of Reusable Object-Oriented Software|Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides|Available|-
+BK-009|Introduction to Algorithms|Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein|Available|-
+BK-010|Data Structures and Algorithms in Java|Michael T. Goodrich, Roberto Tamassia|Available|-
+BK-011|Discrete Mathematics and Its Applications|Kenneth H. Rosen|Available|-
+BK-012|Database System Concepts|Abraham Silberschatz, Henry F. Korth, S. Sudarshan|Available|-
+BK-013|Fundamentals of Database Systems|Ramez Elmasri, Shamkant B. Navathe|Available|-
+BK-014|Operating System Concepts|Abraham Silberschatz, Peter B. Galvin, Greg Gagne|Available|-
+BK-015|Modern Operating Systems|Andrew S. Tanenbaum|Available|-
+BK-016|Computer Networking: A Top-Down Approach|James F. Kurose, Keith W. Ross|Available|-
+BK-017|Computer Organization and Design|David A. Patterson, John L. Hennessy|Available|-
+BK-018|Software Engineering|Ian Sommerville|Available|-
+BK-019|Systems Analysis and Design|Kenneth E. Kendall, Julie E. Kendall|Available|-
+BK-020|Artificial Intelligence: A Modern Approach|Stuart Russell, Peter Norvig|Available|-
+BK-021|Structure and Interpretation of Computer Programs|Harold Abelson, Gerald Jay Sussman|Available|-
+BK-022|Introduction to the Theory of Computation|Michael Sipser|Available|-
+BK-023|Compilers: Principles, Techniques, and Tools|Alfred V. Aho, Monica S. Lam, Ravi Sethi, Jeffrey D. Ullman|Available|-
+BK-024|HTML and CSS: Design and Build Websites|Jon Duckett|Available|-
+BK-025|JavaScript: The Good Parts|Douglas Crockford|Available|-
+BK-026|Don't Make Me Think|Steve Krug|Available|-
+BK-027|The Mythical Man-Month|Frederick P. Brooks Jr.|Available|-
+BK-028|Cracking the Coding Interview|Gayle Laakmann McDowell|Available|-
+BK-029|Computer Science: An Overview|J. Glenn Brookshear|Available|-
+BK-030|Educational Psychology|Anita Woolfolk|Available|-
+BK-031|Pedagogy of the Oppressed|Paulo Freire|Available|-
+BK-032|Democracy and Education|John Dewey|Available|-
+BK-033|Teach Like a Champion|Doug Lemov|Available|-
+BK-034|Understanding by Design|Grant Wiggins, Jay McTighe|Available|-
+BK-035|Mindset: The New Psychology of Success|Carol S. Dweck|Available|-
+BK-036|Frames of Mind: The Theory of Multiple Intelligences|Howard Gardner|Available|-
+BK-037|How Children Learn|John Holt|Available|-
+BK-038|Management|Stephen P. Robbins, Mary Coulter|Available|-
+BK-039|Principles of Marketing|Philip Kotler, Gary Armstrong|Available|-
+BK-040|Principles of Economics|N. Gregory Mankiw|Available|-
+BK-041|Organizational Behavior|Stephen P. Robbins, Timothy A. Judge|Available|-
+BK-042|Good to Great|Jim Collins|Available|-
+BK-043|The Lean Startup|Eric Ries|Available|-
+BK-044|Rich Dad Poor Dad|Robert T. Kiyosaki|Available|-
+BK-045|How to Win Friends and Influence People|Dale Carnegie|Available|-
+BK-046|The 7 Habits of Highly Effective People|Stephen R. Covey|Available|-
+BK-047|Noli Me Tangere|Jose Rizal|Available|-
+BK-048|El Filibusterismo|Jose Rizal|Available|-
+BK-049|A Question of Heroes|Nick Joaquin|Available|-
+BK-050|The Philippines: A Past Revisited|Renato Constantino|Available|-
+BK-051|Philippine Literature: A History and Anthology|Bienvenido Lumbera, Cynthia Nograles Lumbera|Available|-
+BK-052|Calculus: Early Transcendentals|James Stewart|Available|-
+BK-053|Physics for Scientists and Engineers|Raymond A. Serway, John W. Jewett Jr.|Available|-
+BK-054|Chemistry: The Central Science|Theodore L. Brown, H. Eugene LeMay, Bruce E. Bursten|Available|-
+BK-055|A Brief History of Time|Stephen Hawking|Available|-
+BK-056|Sapiens: A Brief History of Humankind|Yuval Noah Harari|Available|-
+BK-057|The Art of Public Speaking|Stephen E. Lucas|Available|-
+BK-058|Psychology|David G. Myers|Available|-
+BK-059|The Story of Philosophy|Will Durant|Available|-
+BK-060|Man's Search for Meaning|Viktor E. Frankl|Available|-
+BK-061|Thinking, Fast and Slow|Daniel Kahneman|Available|-
+BK-062|To Kill a Mockingbird|Harper Lee|Available|-
+BK-063|Nineteen Eighty-Four|George Orwell|Available|-
+BK-064|Pride and Prejudice|Jane Austen|Available|-
+BK-065|The Great Gatsby|F. Scott Fitzgerald|Available|-
+BK-066|Meditations|Marcus Aurelius|Available|-
+BK-067|The Republic|Plato|Available|-

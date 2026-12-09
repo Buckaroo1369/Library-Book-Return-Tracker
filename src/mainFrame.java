@@ -1,12 +1,18 @@
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Locale;
 import javax.swing.JOptionPane;
+import javax.swing.JSpinner;
 import javax.swing.JTable;
+import javax.swing.SpinnerListModel;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
@@ -24,15 +30,32 @@ public class mainFrame extends javax.swing.JFrame {
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM - dd - yyyy", Locale.ENGLISH);
     private final DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH);
     
-        public mainFrame() {
-            initComponents();
-            setupNavigation();
-            setupLibraryTable();
-            setupBorrowPane();
-            refreshLibraryPane();
-            refreshBorrowPane();
-            startClock();
-        }
+    private static final String[] CONDITIONS = {"Excellent", "Good", "Slightly damaged", "Heavily damaged"};
+    private ArrayList<transaction> returnList = new ArrayList<>();   
+    private ArrayList<String> returnConditions = new ArrayList<>();  
+    private String returnSearch = "";
+
+    private String historyKeyword = "";
+    private String activeAffiliation = "";
+    private int activeInstituteIndex = 0;
+    private int activeMonth = 0;
+    private int activeDay = 0;
+    private int activeYear = 0;
+    
+            public mainFrame() {
+                initComponents();
+                setupNavigation();
+                setupLibraryTable();
+                setupBorrowPane();
+                setupReturnPane();
+                setupHistoryPane();
+                refreshLibraryPane();
+                refreshBorrowPane();
+                refreshHistoryTable();
+                startClock();
+                warnIfNoBooks();
+                setTitle("NBSC LRC Book Tracker  |  " + library.countTotal() + " books loaded from data/books.txt");
+            }
     
     private void showCard(String cardName) {
         CardLayout cards = (CardLayout) mainPanel.getLayout();
@@ -243,6 +266,397 @@ public class mainFrame extends javax.swing.JFrame {
 
         library.clearQueue();
         refreshQueueTable();
+    }
+
+    private void setupReturnPane() {
+        jTextField2.addActionListener(e -> loadReturnTable());
+        jButton3.addActionListener(e -> applyReturns());
+
+        borrowedBooksRecord.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int row = borrowedBooksRecord.rowAtPoint(e.getPoint());
+                int column = borrowedBooksRecord.columnAtPoint(e.getPoint());
+
+                if (row >= 0 && column == 4) {
+                    toggleReturnStatus(row);
+                }
+            }
+        });
+
+        borrowedBooksRecord.getColumnModel().getColumn(4).setCellRenderer(
+            new DefaultTableCellRenderer() {
+
+                @Override
+                public Component getTableCellRendererComponent(
+                        JTable table, Object value, boolean isSelected,
+                        boolean hasFocus, int row, int column) {
+
+                    super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+
+                    setHorizontalAlignment(CENTER);
+
+                    if (!isSelected) {
+                        if (String.valueOf(value).equals("Returned")) {
+                            setForeground(new Color(0, 150, 0));
+                        } else {
+                            setForeground(Color.BLUE);
+                        }
+                    }
+
+                    return this;
+                }
+            });
+    }
+
+    private void loadReturnTable() {
+        String keyword = jTextField2.getText().trim();
+
+        if (keyword.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter the borrower's ID or name first.",
+                    "Check", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        returnSearch = keyword;
+        fillReturnTable(keyword);
+
+        if (returnList.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "No borrowed books found for \"" + keyword + "\".",
+                    "Nothing to return", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    // Lists the borrower's unreturned books, all starting as "Borrowed"
+    private void fillReturnTable(String keyword) {
+        returnList = library.findBorrowedBy(keyword);
+        returnConditions = new ArrayList<>();
+
+        DefaultTableModel model = (DefaultTableModel) borrowedBooksRecord.getModel();
+        model.setRowCount(0);
+
+        int number = 1;
+        for (transaction t : returnList) {
+            String author = "-";
+            book b = library.findBookById(t.getBookId());
+
+            if (b != null) {
+                author = b.getAuthor();
+            }
+
+            model.addRow(new Object[]{number, t.getBookId(), t.getBookTitle(), author, "Borrowed"});
+            returnConditions.add("-");
+            number++;
+        }
+    }
+
+    // Flips one row between Borrowed and Returned
+    private void toggleReturnStatus(int row) {
+        DefaultTableModel model = (DefaultTableModel) borrowedBooksRecord.getModel();
+        String current = String.valueOf(model.getValueAt(row, 4));
+
+        if (current.equals("Borrowed")) {
+            Object choice = JOptionPane.showInputDialog(this,
+                    "Condition of \"" + returnList.get(row).getBookTitle() + "\":",
+                    "Book condition", JOptionPane.QUESTION_MESSAGE,
+                    null, CONDITIONS, CONDITIONS[1]);
+
+            if (choice == null) {
+                return;   // cancelled, so the row stays Borrowed
+            }
+
+            model.setValueAt("Returned", row, 4);
+            returnConditions.set(row, choice.toString());
+        } else {
+            model.setValueAt("Borrowed", row, 4);
+            returnConditions.set(row, "-");
+        }
+    }
+
+    private void applyReturns() {
+        if (returnList.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Check a borrower first.",
+                    "Update", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        DefaultTableModel model = (DefaultTableModel) borrowedBooksRecord.getModel();
+        String report = "";
+        int count = 0;
+
+        for (int row = 0; row < returnList.size(); row++) {
+            if (model.getValueAt(row, 4).equals("Returned")) {
+                transaction returned = library.returnBook(returnList.get(row), returnConditions.get(row));
+
+                if (returned != null) {
+                    report += "- " + returned.getSummary() + "\n";
+                    count++;
+                }
+            }
+        }
+
+        if (count == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Click a STATUS cell to mark a book as returned first.",
+                    "Nothing marked", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        fillReturnTable(returnSearch);   
+        refreshLibraryPane();
+        refreshBorrowPane();
+        refreshHistoryTable();
+
+        JOptionPane.showMessageDialog(this,
+                count + " book(s) returned:\n" + report,
+                "Success", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void setupHistoryPane() {
+     
+        ArrayList<String> days = new ArrayList<>();
+        days.add("Day");
+        for (int d = 1; d <= 31; d++) {
+            days.add(String.valueOf(d));
+        }
+        jSpinner1.setModel(new SpinnerListModel(days));
+
+        ArrayList<Integer> yearNumbers = new ArrayList<>();
+        yearNumbers.add(LocalDate.now().getYear());
+
+        for (transaction t : library.getTransactions()) {
+            int year = t.getDate().getYear();
+            if (!yearNumbers.contains(year)) {
+                yearNumbers.add(year);
+            }
+        }
+        Collections.sort(yearNumbers, Collections.reverseOrder());
+
+        ArrayList<String> years = new ArrayList<>();
+        years.add("Year");
+        for (int year : yearNumbers) {
+            years.add(String.valueOf(year));
+        }
+        jSpinner2.setModel(new SpinnerListModel(years));
+
+        jButton4.addActionListener(e -> searchHistory());
+        jButton5.addActionListener(e -> applyHistoryFilters());
+        jButton5.setToolTipText("Apply filters");
+
+        transactionRecords.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table, Object value, boolean isSelected,
+                    boolean hasFocus, int row, int column) {
+
+                super.getTableCellRendererComponent(
+                    table, value, isSelected, hasFocus, row, column);
+
+                String text = String.valueOf(value);
+
+                if (column > 0) {
+                    setText(highlight(text, historyKeyword));
+                }
+
+                if (!isSelected) {
+                    setForeground(table.getForeground());
+
+                    if (column == 6) {
+                        setForeground(statusColor(text));
+                    }
+                }
+
+                return this;
+            }
+        });
+    }
+
+    private Color statusColor(String text) {
+        String status = text.toLowerCase();
+
+        if (status.startsWith("borrowed")) {
+            return Color.BLUE;
+        }
+        if (status.contains("heavily")) {
+            return Color.RED;
+        }
+        if (status.contains("slightly")) {
+            return new Color(230, 130, 0);
+        }
+        return new Color(0, 150, 0);
+    }
+
+    private String highlight(String text, String keyword) {
+        if (keyword.isEmpty()) {
+            return text;
+        }
+
+        String lowerText = text.toLowerCase();
+        String lowerKey = keyword.toLowerCase();
+
+        if (!lowerText.contains(lowerKey)) {
+            return text;
+        }
+
+        StringBuilder result = new StringBuilder("<html>");
+        int start = 0;
+        int found = lowerText.indexOf(lowerKey);
+
+        while (found != -1) {
+            result.append(escapeHtml(text.substring(start, found)));
+            result.append("<span style='background-color:#FFFF00'><b>");
+            result.append(escapeHtml(text.substring(found, found + lowerKey.length())));
+            result.append("</b></span>");
+
+            start = found + lowerKey.length();
+            found = lowerText.indexOf(lowerKey, start);
+        }
+
+        result.append(escapeHtml(text.substring(start)));
+        result.append("</html>");
+
+        return result.toString();
+    }
+
+    private String escapeHtml(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    private void searchHistory() {
+        historyKeyword = jTextField3.getText().trim();
+        refreshHistoryTable();
+    }
+
+    private void applyHistoryFilters() {
+        activeAffiliation = "";
+        if (filterAffiliation.getSelectedIndex() > 0) {
+            activeAffiliation = filterAffiliation.getSelectedItem().toString();
+        }
+
+        activeInstituteIndex = filterInstitureDepartment.getSelectedIndex();
+        activeMonth = filterMonth.getSelectedIndex();   // January = 1, "Month" = 0 = no filter
+        activeDay = spinnerNumber(jSpinner1);
+        activeYear = spinnerNumber(jSpinner2);
+
+        refreshHistoryTable();
+    }
+
+    private int spinnerNumber(JSpinner spinner) {
+        try {
+            return Integer.parseInt(spinner.getValue().toString());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private String statusText(transaction t) {
+        if (t.getStatus().equals("Returned")) {
+            return "Returned (" + t.getCondition() + ")";
+        }
+        return t.getStatus();
+    }
+
+    private boolean matchesKeyword(transaction t) {
+        if (historyKeyword.isEmpty()) {
+            return false;
+        }
+
+        String key = historyKeyword.toLowerCase();
+
+        return t.getId().toLowerCase().contains(key)
+            || t.getName().toLowerCase().contains(key)
+            || t.getInstitute().toLowerCase().contains(key)
+            || t.getBookId().toLowerCase().contains(key)
+            || t.getBookTitle().toLowerCase().contains(key)
+            || statusText(t).toLowerCase().contains(key);
+    }
+
+    private boolean passesFilters(transaction t) {
+        if (!activeAffiliation.isEmpty()
+                && !t.getAffiliation().equalsIgnoreCase(activeAffiliation)) {
+            return false;
+        }
+
+        if (activeInstituteIndex > 0 && !instituteMatches(t.getInstitute())) {
+            return false;
+        }
+
+        LocalDate date = t.getDate();
+
+        if (activeMonth > 0 && date.getMonthValue() != activeMonth) {
+            return false;
+        }
+        if (activeDay > 0 && date.getDayOfMonth() != activeDay) {
+            return false;
+        }
+        if (activeYear > 0 && date.getYear() != activeYear) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private boolean instituteMatches(String institute) {
+        int last = filterInstitureDepartment.getItemCount() - 1;
+
+        if (activeInstituteIndex == last) {
+            for (int i = 1; i < last; i++) {
+                if (institute.equalsIgnoreCase(filterInstitureDepartment.getItemAt(i))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        return institute.equalsIgnoreCase(
+            filterInstitureDepartment.getItemAt(activeInstituteIndex));
+    }
+
+    private void refreshHistoryTable() {
+        DefaultTableModel model = (DefaultTableModel) transactionRecords.getModel();
+        model.setRowCount(0);
+
+        ArrayList<transaction> records = library.getTransactionsNewestFirst();
+        int number = 1;
+
+        for (transaction t : records) {
+            if (passesFilters(t) && matchesKeyword(t)) {
+                addHistoryRow(model, number, t);
+                number++;
+            }
+        }
+
+        for (transaction t : records) {
+            if (passesFilters(t) && !matchesKeyword(t)) {
+                addHistoryRow(model, number, t);
+                number++;
+            }
+        }
+    }
+
+    private void addHistoryRow(DefaultTableModel model, int number, transaction t) {
+        model.addRow(new Object[]{
+            number,
+            t.getId(),
+            t.getName(),
+            t.getInstitute(),
+            t.getBookId(),
+            t.getBookTitle(),
+            statusText(t)
+        });
+    }
+
+    private void warnIfNoBooks() {
+        if (library.countTotal() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "No books were loaded.\nThe program looked for:\n"
+                    + bookStorage.getPath()
+                    + "\n\nCheck that data/books.txt sits in the project's root folder.",
+                    "Books file", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
 
@@ -875,7 +1289,13 @@ public class mainFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void exitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exitBtnActionPerformed
-        System.exit(0);
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Are you sure you want to log off?", "Log off",
+                JOptionPane.YES_NO_OPTION);
+
+        if (answer == JOptionPane.YES_OPTION) {
+            System.exit(0);
+        }
     }//GEN-LAST:event_exitBtnActionPerformed
 
     private void borrowerInstituteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_borrowerInstituteActionPerformed
@@ -891,7 +1311,7 @@ public class mainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
+        loadReturnTable();
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void filterInstitureDepartmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_filterInstitureDepartmentActionPerformed
@@ -899,7 +1319,7 @@ public class mainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_filterInstitureDepartmentActionPerformed
 
     private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
-        // TODO add your handling code here:
+        searchHistory();
     }//GEN-LAST:event_jTextField3ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
@@ -935,6 +1355,7 @@ public class mainFrame extends javax.swing.JFrame {
         clearBorrowForm();
         refreshLibraryPane();
         refreshBorrowPane();
+        refreshHistoryTable();
 
         JOptionPane.showMessageDialog(this,
                 count + " book(s) borrowed successfully.",

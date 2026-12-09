@@ -1,6 +1,6 @@
 import java.time.LocalDate;
 
-public class transaction {
+public abstract class transaction {
 
     private String name;
     private String id;
@@ -51,7 +51,7 @@ public class transaction {
         return bookTitle;
     }
 
-    public LocalDate getDate() { 
+    public LocalDate getDate() {
         return date;
     }
 
@@ -63,11 +63,6 @@ public class transaction {
         return condition;
     }
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public void setCondition(String condition) {
-        this.condition = condition;
-    }
+    // Every kind of transaction describes itself in its own way
+    public abstract String getSummary();
 }
