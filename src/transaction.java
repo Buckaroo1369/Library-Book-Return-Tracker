@@ -51,7 +51,7 @@ public class transaction {
         return bookTitle;
     }
 
-    public LocalDate getDate() {
+    public LocalDate getDate() { 
         return date;
     }
 

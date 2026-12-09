@@ -90,7 +90,7 @@ public class mainFrame extends javax.swing.JFrame {
 
     private void refreshLibraryPane() {
         DefaultTableModel model = (DefaultTableModel) bookLibrary.getModel();
-        model.setRowCount(0);   // clears the empty placeholder rows
+        model.setRowCount(0); 
 
         for (book b : library.getBooks()) {
             model.addRow(new Object[]{
@@ -113,7 +113,6 @@ public class mainFrame extends javax.swing.JFrame {
         updateOfficeField();
     }
 
-    // The Office / Department box only shows when "others" is picked
     private void updateOfficeField() {
         String picked = borrowerInstitute.getSelectedItem().toString();
         boolean isOther = picked.equalsIgnoreCase("others");
@@ -227,7 +226,7 @@ public class mainFrame extends javax.swing.JFrame {
             return "Enter the borrower's office or department.";
         }
         if ((first + last + id + office).contains("|")) {
-            return "The \"|\" character can't be used (the record files use it as a separator).";
+            return "The \"|\" character can't be used (the record files use it as a separator)."; 
         }
 
         return null;

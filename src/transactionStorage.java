@@ -18,7 +18,7 @@ public class transactionStorage {
         File file = new File(FILE);
 
         if (!file.exists()) {
-            return transactions;   // first run: no history yet
+            return transactions;  
         }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
@@ -56,7 +56,7 @@ public class transactionStorage {
                     }
 
                 } catch (DateTimeParseException e) {
-                    System.out.println("Skipping line with bad date: " + line);
+                    System.out.println("Skipping line with bad date: " + line); 
                 }
             }
         } catch (IOException e) {

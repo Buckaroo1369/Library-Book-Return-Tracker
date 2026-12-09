@@ -9,6 +9,6 @@ public class returnTransaction extends transaction {
 
     @Override
     public String getSummary() {
-        return getName() + " returned \"" + getBookTitle() + "\" (condition: " + getCondition() + ")";
+        return getName() + " returned \"" + getBookTitle() + "\" (condition: " + getCondition() + ")"; 
     }
 }

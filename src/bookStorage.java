@@ -5,7 +5,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
+import java.time.format.DateTimeParseException; 
 import java.util.ArrayList;
 
 public class bookStorage {
@@ -18,7 +18,7 @@ public class bookStorage {
         File file = new File(FILE);
 
         if (!file.exists()) {
-            return books;   // first run: nothing saved yet
+            return books;
         }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
@@ -56,7 +56,7 @@ public class bookStorage {
     }
     
     public static void save(ArrayList<book> books) {
-        new File(FOLDER).mkdirs();   // makes the data folder if it's missing
+        new File(FOLDER).mkdirs();
 
         try (PrintWriter writer = new PrintWriter(new FileWriter(FILE))) {
             for (book b : books) {

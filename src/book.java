@@ -26,7 +26,7 @@ public class book {
     }
     public String getAuthor() {
     return author;
-    }
+    } 
     public String getStatus() {
     return status;
     }

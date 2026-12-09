@@ -7,7 +7,7 @@ public class borrowTransaction extends transaction {
         super(name, id, affiliation, institute, bookId, bookTitle, date, "Borrowed", "-");
     }
 
-    @Override
+    @Override 
     public String getSummary() {
         return getName() + " borrowed \"" + getBookTitle() + "\" on " + getDate();
     }

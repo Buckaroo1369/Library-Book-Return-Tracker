@@ -54,7 +54,7 @@ public class library {
         return count;
     }
 
-    // Finds one book by its ID (or null)
+    
     public book findBookById(String id) {
         for (book b : books) {
             if (b.getId().equalsIgnoreCase(id.trim())) {
@@ -64,12 +64,12 @@ public class library {
         return null;
     }
 
-    // Searches by book ID or title
+   
     public ArrayList<book> searchBooks(String keyword) {
         ArrayList<book> results = new ArrayList<>();
         keyword = keyword.trim().toLowerCase();
 
-        // An exact ID always wins
+        
         for (book b : books) {
             if (b.getId().equalsIgnoreCase(keyword)) {
                 results.add(b);
@@ -77,7 +77,7 @@ public class library {
             }
         }
 
-        // Otherwise, any title that contains the keyword
+        
         for (book b : books) {
             if (b.getTitle().toLowerCase().contains(keyword)) {
                 results.add(b);
@@ -87,7 +87,7 @@ public class library {
         return results;
     }
 
-    // ---------- borrowing ----------
+ 
 
     public boolean isQueued(book b) {
         return borrowQueue.contains(b);
@@ -105,14 +105,14 @@ public class library {
         borrowQueue.clear();
     }
 
-    // Borrows every queued book for one borrower, then saves both files
+  
     public int borrowQueuedBooks(String name, String id,
                                  String affiliation, String institute) {
         int count = 0;
         LocalDate today = LocalDate.now();
 
         while (!borrowQueue.isEmpty()) {
-            book b = borrowQueue.poll();   // takes the book at the front
+            book b = borrowQueue.poll();
 
             b.setStatus("Borrowed");
             b.setBorrowDate(today);
@@ -131,9 +131,8 @@ public class library {
         return count;
     }
 
-    // ---------- returning ----------
+   
 
-    // Every unreturned transaction whose borrower matches the ID or the name
     public ArrayList<transaction> findBorrowedBy(String keyword) {
         ArrayList<transaction> results = new ArrayList<>();
         keyword = keyword.trim().toLowerCase();
@@ -142,7 +141,6 @@ public class library {
             return results;
         }
 
-        // Every typed word must appear in the name ("maria santos" finds "Santos, Maria")
         String[] words = keyword.split("[\\s,]+");
 
         for (transaction t : transactions) {
@@ -168,7 +166,6 @@ public class library {
         return results;
     }
 
-    // Swaps a borrow record for a return record and puts the book back on the shelf
     public transaction returnBook(transaction borrowed, String condition) {
         int index = transactions.indexOf(borrowed);
 
@@ -197,7 +194,6 @@ public class library {
         return returned;
     }
 
-    // ---------- transactions ----------
 
     public ArrayList<transaction> searchTransactions(String keyword) {
 
@@ -218,11 +214,10 @@ public class library {
         return results;
     }
 
-    public ArrayList<transaction> getTransactions() {
+    public ArrayList<transaction> getTransactions() { 
         return new ArrayList<>(transactions);
     }
 
-    // A copy of the records sorted newest first (insertion sort)
     public ArrayList<transaction> getTransactionsNewestFirst() {
         ArrayList<transaction> sorted = new ArrayList<>(transactions);
 
@@ -230,7 +225,7 @@ public class library {
             transaction current = sorted.get(i);
             int j = i - 1;
 
-            // Shift older records one step to the right
+            
             while (j >= 0 && sorted.get(j).getDate().isBefore(current.getDate())) {
                 sorted.set(j + 1, sorted.get(j));
                 j--;
